@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "dgSpecHash": "5RLY73qAhw8=",
-  "success": false,
+  "dgSpecHash": "XqAzFznaxrA=",
+  "success": true,
   "projectFilePath": "/Users/mac/test/RegistrationApi/RegistrationApi.csproj",
   "expectedPackageFiles": [
     "/Users/mac/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
@@ -51,17 +51,5 @@
     "/Users/mac/.nuget/packages/system.text.json/8.0.0/system.text.json.8.0.0.nupkg.sha512",
     "/Users/mac/.nuget/packages/system.threading.channels/6.0.0/system.threading.channels.6.0.0.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1102",
-      "level": "Error",
-      "message": "Unable to find package Microsoft.AspNetCore.Identity with version (>= 8.0.0)\n  - Found 44 version(s) in nuget.org [ Nearest version: 2.3.11 ]",
-      "projectPath": "/Users/mac/test/RegistrationApi/RegistrationApi.csproj",
-      "filePath": "/Users/mac/test/RegistrationApi/RegistrationApi.csproj",
-      "libraryId": "Microsoft.AspNetCore.Identity",
-      "targetGraphs": [
-        "net8.0"
-      ]
-    }
-  ]
+  "logs": []
 }
