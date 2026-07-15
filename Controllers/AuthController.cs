@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using RegistrationApi.Data;
-using RegistrationApi.Models;
 using RegistrationApi.DTOs;
+using RegistrationApi.Models;
 
 namespace RegistrationApi.Controllers
 {
@@ -14,6 +14,8 @@ namespace RegistrationApi.Controllers
         private readonly AppDbContext _db;
         private readonly IPasswordHasher<User> _hasher;
 
+        private const string DuplicateUserMessage = "Username or email already in use.";
+
         public AuthController(AppDbContext db, IPasswordHasher<User> hasher)
         {
             _db = db;
@@ -21,35 +23,26 @@ namespace RegistrationApi.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequest req)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             if (!ModelState.IsValid)
-                return ValidationProblem(ModelState);
-
-            var existing = await _db.Users.AnyAsync(u => u.Username == req.Username || u.Email == req.Email);
-            if (existing)
             {
-                return Conflict(new { message = "Username or email already in use." });
+                return ValidationProblem(ModelState);
             }
 
-            var user = new User
+            bool userExists = await _db.Users.AnyAsync(u =>
+                u.Username == request.Username || u.Email == request.Email);
+
+            if (userExists)
             {
-                Username = req.Username,
-                Email = req.Email
-            };
+                return Conflict(new { message = DuplicateUserMessage });
+            }
 
-            user.PasswordHash = _hasher.HashPassword(user, req.Password);
+            User user = CreateUser(request);
 
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
+            await SaveUserAsync(user);
 
-            var response = new UserResponse
-            {
-                Id = user.Id,
-                Username = user.Username,
-                Email = user.Email,
-                CreatedAt = user.CreatedAt
-            };
+            UserResponse response = MapToUserResponse(user);
 
             return CreatedAtAction(nameof(GetById), new { id = user.Id }, response);
         }
@@ -57,17 +50,46 @@ namespace RegistrationApi.Controllers
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
-            var user = await _db.Users.FindAsync(id);
-            if (user == null) return NotFound();
+            User? user = await _db.Users.FindAsync(id);
 
-            var response = new UserResponse
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            UserResponse response = MapToUserResponse(user);
+
+            return Ok(response);
+        }
+
+        private User CreateUser(RegisterRequest request)
+        {
+            var user = new User
+            {
+                Username = request.Username,
+                Email = request.Email
+            };
+
+            user.PasswordHash = _hasher.HashPassword(user, request.Password);
+
+            return user;
+        }
+
+        private async Task SaveUserAsync(User user)
+        {
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync();
+        }
+
+        private static UserResponse MapToUserResponse(User user)
+        {
+            return new UserResponse
             {
                 Id = user.Id,
                 Username = user.Username,
                 Email = user.Email,
                 CreatedAt = user.CreatedAt
             };
-            return Ok(response);
         }
     }
 }
