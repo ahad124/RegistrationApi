@@ -1,0 +1,22 @@
+## Ignore Visual Studio / .NET Core build outputs
+bin/
+obj/
+*.user
+*.userosscache
+*.sln.docstates
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userhost
+*.sln.docstates
+
+## Database files
+*.db
+*.db-shm
+*.db-wal
+
+## OS files
+.DS_Store
+Thumbs.db

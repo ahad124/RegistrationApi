@@ -2,18 +2,18 @@
 
 A simple ASP.NET Core 8 Web API for user registration using Entity Framework Core and SQLite.
 
-This project was refactored using AI to improve code quality while preserving the original behavior. Unit tests were added to verify that the functionality remains unchanged.
+This project was refactored using AI to improve code quality while preserving original behavior. Unit tests are included in `RegistrationApi.Tests` to verify that functionality remains unchanged.
 
 ---
 
 ## Features
 
-- User registration
-- Password hashing using ASP.NET Core Identity
+- User registration (`POST /api/auth/register`)
+- Password hashing using ASP.NET Core Identity `PasswordHasher<T>`
 - SQLite database with Entity Framework Core
-- Retrieve registered user by ID
+- Retrieve registered user by ID (`GET /api/auth/{id}`)
 - AI-assisted clean code refactoring
-- Unit testing with xUnit and EF Core InMemory
+- Unit testing with xUnit and EF Core InMemory (`RegistrationApi.Tests`)
 
 ---
 
@@ -22,8 +22,7 @@ This project was refactored using AI to improve code quality while preserving th
 - ASP.NET Core 8
 - Entity Framework Core 8
 - SQLite
-- xUnit
-- EF Core InMemory
+- xUnit & EF Core InMemory
 - ASP.NET Core Identity Password Hasher
 
 ---
@@ -33,47 +32,56 @@ This project was refactored using AI to improve code quality while preserving th
 ```
 RegistrationApi/
 │
+├── RegistrationApi.sln                  # Visual Studio / .NET Solution File
+├── RegistrationApi.csproj               # Web API Project File
+├── Program.cs                           # App Entry Point & Startup Config
+│
 ├── Controllers/
+│   └── AuthController.cs                # Auth API Controller (Refactored)
 ├── Data/
+│   └── AppDbContext.cs                  # EF Core DbContext
 ├── DTOs/
+│   ├── RegisterRequest.cs               # Registration Request DTO
+│   └── UserResponse.cs                  # User Response DTO
 ├── Models/
-├── Migrations/
-├── Program.cs
-├── RegistrationApi.csproj
+│   └── User.cs                          # User Entity Model
+├── Migrations/                          # EF Core Database Migrations
 │
-├── RegistrationApi.Tests/
-│   ├── AuthControllerTests.cs
-│   └── RegistrationApi.Tests.csproj
+├── RegistrationApi.Tests/               # Unit Test Project
+│   ├── AuthControllerTests.cs          # xUnit Test Suite (5 Tests)
+│   └── RegistrationApi.Tests.csproj     # Test Project File
 │
-├── AI-Prompts.md
-├── Refactoring-Changes.md
-└── README.md
+├── OriginalCodebase/                    # Pre-refactored Original Files (Reference)
+│   ├── Controllers/AuthController.cs
+│   ├── Data/AppDbContext.cs
+│   ├── Models/User.cs
+│   └── Program.cs
+│
+├── BEFORE_AFTER_DIFF.md                 # Detailed Side-by-Side Code Diffs & Analysis
+├── AI-Prompts.md                        # AI Prompts Used During Refactoring
+├── Refactoring-Changes.md               # Refactoring Report & Issues Addressed
+├── RUNNING.md                           # Quickstart & Execution Instructions
+└── README.md                            # Project Readme
 ```
 
 ---
 
 ## Getting Started
 
-### 1. Restore packages
+### 1. Restore Packages & Build
 
 ```bash
 dotnet restore
+dotnet build
 ```
 
-### 2. Update the database
+### 2. Update Database
 
 ```bash
 dotnet ef database update
 ```
 
-If no migration exists, create one first:
-
-```bash
-dotnet ef migrations add InitialCreate
-dotnet ef database update
-```
-
-### 3. Run the application
+### 3. Run the API
 
 ```bash
 dotnet run
@@ -81,71 +89,32 @@ dotnet run
 
 ---
 
-## API Endpoint
-
-### Register User
-
-**POST**
-
-```
-/api/auth/register
-```
-
-Request Body
-
-```json
-{
-  "username": "alice",
-  "email": "alice@example.com",
-  "password": "P@ssw0rd"
-}
-```
-
----
-
-### Get User by ID
-
-**GET**
-
-```
-/api/auth/{id}
-```
-
----
-
 ## Running Unit Tests
 
-Run all tests using:
+Run all unit tests using:
 
 ```bash
 dotnet test
 ```
 
----
-
-## AI-Assisted Refactoring
-
-The following improvements were made without changing application behavior:
-
-- Removed duplicate code
-- Improved variable naming
-- Extracted helper methods
-- Replaced magic strings with constants
-- Improved DbContext organization
-- Improved Program.cs readability
-- Added unit tests to verify existing behavior
-
-See:
-
-- **AI-Prompts.md** – AI prompts used during refactoring.
-- **Refactoring-Changes.md** – Summary of all improvements.
+All 5 unit tests in `RegistrationApi.Tests/AuthControllerTests.cs` test registration success, duplicate username conflict handling, duplicate email conflict handling, and user retrieval logic.
 
 ---
 
-## Repository
+## Original vs. Refactored Code Comparison
 
-- **Original Code:** GitHub `main` branch
-- **Refactored Code:** `ai-refactoring` branch
+The project provides two easy methods to inspect and verify before/after changes:
+
+1. **Git Branch Comparison**:
+   - `main` branch contains the original codebase.
+   - `ai-refactoring` branch contains the refactored code and test suite.
+   ```bash
+   git diff main..ai-refactoring
+   ```
+
+2. **On-Disk Direct Comparison**:
+   - Inspect `OriginalCodebase/` folder alongside `Controllers/`, `Data/`, and `Program.cs`.
+   - Read `BEFORE_AFTER_DIFF.md` for a comprehensive side-by-side line diff and rationale.
 
 ---
 
